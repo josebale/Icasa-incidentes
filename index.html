@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Incidentes ICASA - Cancún</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            background: #f9f9f9;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            background: #f0f0f0;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #90caf9;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #81c784;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef5350;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ffb74d;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .badge-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 40px;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .close-button {
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-button:hover {
+            color: #333;
+        }
+
+        .image-upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-area:hover {
+            background: #f0f0f0;
+            border-color: #764ba2;
+        }
+
+        .image-upload-area.dragover {
+            background: #f0f0f0;
+            border-color: #764ba2;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .image-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0f0f0;
+            aspect-ratio: 1;
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(244, 67, 54, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-item .remove-btn:hover {
+            background: rgba(244, 67, 54, 1);
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .image-preview-modal {
+            max-width: 800px;
+        }
+
+        .image-preview-modal img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        h3 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Registro de Incidentes ICASA</h1>
+            <p>Aeropuerto Internacional de Cancún - Maniobras de Carga y Descarga</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('dashboard')">
+                📊 Dashboard
+            </button>
+            <button class="tab-button" onclick="switchTab('manual')">
+                ✏️ Registro Manual
+            </button>
+            <button class="tab-button" onclick="switchTab('records')">
+                📁 Historial
+            </button>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="tab-pane active content">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3 id="totalIncidents">0</h3>
+                    <p>Total de Incidentes</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="highPriority">0</h3>
+                    <p>Prioridad Alta</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="mediumPriority">0</h3>
+                    <p>Prioridad Media</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="lowPriority">0</h3>
+                    <p>Prioridad Baja</p>
+                </div>
+            </div>
+
+            <div id="dashboardContent"></div>
+        </div>
+
+        <!-- REGISTRO MANUAL -->
+        <div id="manual" class="tab-pane content">
+            <h2>Registro Manual de Incidente</h2>
+
+            <form onsubmit="addIncident(event)">
+                <div class="form-group">
+                    <label for="incidentDate">Fecha del Incidente *</label>
+                    <input type="datetime-local" id="incidentDate" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="operator">Operador/Proveedor *</label>
+                        <input type="text" id="operator" placeholder="Ej: ICASA" value="ICASA" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority">Prioridad *</label>
+                        <select id="priority" required>
+                            <option value="baja">Baja</option>
+                            <option value="media" selected>Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="operationType">Tipo de Operación *</label>
+                        <select id="operationType" required>
+                            <option value="">-- Selecciona --</option>
+                            <option value="carga">Carga de Paquetes</option>
+                            <option value="descarga">Descarga de Paquetes</option>
+                            <option value="transferencia">Transferencia entre Patios</option>
+                            <option value="almacenamiento">Almacenamiento Temporal</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Ubicación (Patio/Zona) *</label>
+                        <input type="text" id="location" placeholder="Ej: Patio Maniobras Norte" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="incidentType">Tipo de Incidente *</label>
+                    <select id="incidentType" required>
+                        <option value="">-- Selecciona --</option>
+                        <optgroup label="Daños y Pérdidas">
+                            <option value="daño_paquete">Daño a Paquete</option>
+                            <option value="daño_contenedor">Daño a Contenedor</option>
+                            <option value="perdida">Pérdida de Paquete</option>
+                            <option value="perdida_contenedor">Pérdida de Contenedor</option>
+                            <option value="derrame">Derrame de Contenido</option>
+                        </optgroup>
+                        <optgroup label="Operacionales">
+                            <option value="retraso">Retraso en Operación</option>
+                            <option value="procedimiento_incorrecto">Procedimiento Incorrecto</option>
+                            <option value="documentacion_faltante">Documentación Faltante</option>
+                            <option value="falta_capacitacion">Falta de Capacitación</option>
+                        </optgroup>
+                        <optgroup label="Seguridad y Accidentes">
+                            <option value="accidente">Accidente de Trabajo</option>
+                            <option value="lesion">Lesión de Personal</option>
+                            <option value="near_miss">Near Miss (Casi Accidente)</option>
+                            <option value="acceso_no_autorizado">Acceso No Autorizado</option>
+                        </optgroup>
+                        <optgroup label="Equipos">
+                            <option value="equipo_dañado">Equipo Dañado</option>
+                            <option value="falla_equipo">Falla de Equipo</option>
+                            <option value="mantenimiento_requerido">Mantenimiento Requerido</option>
+                            <option value="equipo_faltante">Equipo Faltante</option>
+                        </optgroup>
+                        <optgroup label="Compliance">
+                            <option value="incumplimiento_sop">Incumplimiento de SOP</option>
+                            <option value="violacion_seguridad">Violación de Seguridad</option>
+                            <option value="incumplimiento_ambiental">Incumplimiento Ambiental</option>
+                            <option value="falta_documentacion">Falta de Documentación Requerida</option>
+                        </optgroup>
+                        <optgroup label="Otros">
+                            <option value="condicion_climatica">Condición Climática</option>
+                            <option value="problema_sistemas">Problema de Sistemas IT</option>
+                            <option value="comunicacion_deficiente">Comunicación Deficiente</option>
+                            <option value="otro">Otro</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Descripción del Incidente *</label>
+                    <textarea id="description" placeholder="Describe detalladamente lo que sucedió..." required></textarea>
+                </div>
+
+                <h3>📸 Imágenes del Incidente</h3>
+                <div class="form-group">
+                    <div class="image-upload-area" id="imageUploadArea" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onclick="document.getElementById('imageInput').click()">
+                        <div>
+                            <p style="font-size: 24px; margin-bottom: 10px;">📷</p>
+                            <p><strong>Arrastra imágenes aquí o haz clic para seleccionar</strong></p>
+                            <p style="font-size: 12px; color: #999; margin-top: 8px;">Soporta: JPG, PNG, GIF (Máx 5MB por imagen)</p>
+                        </div>
+                    </div>
+                    <input type="file" id="imageInput" multiple accept="image/*" onchange="handleImageInput(event)">
+                    <div id="imageGallery" class="image-gallery"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contactPerson">Persona de Contacto</label>
+                        <input type="text" id="contactPerson" placeholder="Nombre y cargo">
+                    </div>
+                    <div class="form-group">
+                        <label for="referenceNumber">Número de Referencia</label>
+                        <input type="text" id="referenceNumber" placeholder="Ej: INC-2024-001">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="comments">Observaciones Adicionales</label>
+                    <textarea id="comments" placeholder="Notas adicionales, acciones tomadas, etc." style="min-height: 80px;"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">✅ Guardar Incidente</button>
+                    <button type="button" class="btn-secondary" onclick="resetManualForm()">🔄 Limpiar Formulario</button>
+                </div>
+            </form>
+
+            <div id="manualMessage" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- HISTORIAL DE REGISTROS -->
+        <div id="records" class="tab-pane content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h2 style="margin: 0;">Historial de Registros</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn-secondary btn-small" onclick="exportToExcel()">📥 Exportar a Excel</button>
+                    <button class="btn-secondary btn-small" onclick="showStorageInfo()">💾 Ver Almacenamiento</button>
+                    <button class="btn-secondary btn-small" onclick="deleteOldIncidents(90)">🗑️ Limpiar Antiguos</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="searchInput" placeholder="🔍 Buscar en registros..." style="flex: 1; min-width: 200px;">
+                <select id="filterPriority" onchange="filterRecords()" style="width: auto;">
+                    <option value="">Todas las Prioridades</option>
+                    <option value="alta">Alta</option>
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                </select>
+            </div>
+
+            <div id="recordsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Modal para ver detalles -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalles del Incidente</h2>
+                <button class="close-button" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos para imágenes
+        let currentIncidentImages = [];
+
+        // Cambiar de pestaña
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            } else if (tabName === 'records') {
+                loadRecords();
+            }
+        }
+
+        // Cargar datos del almacenamiento persistente (usando localStorage)
+        // Obtener uso de almacenamiento
+        function getStorageUsage() {
+            let totalSize = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    totalSize += localStorage[key].length + key.length;
+                }
+            }
+            return totalSize;
+        }
+
+        // Cargar incidentes desde localStorage
+        async function loadIncidents() {
+            try {
+                // Intentar cargar versión v2
+                let data = localStorage.getItem('icasa_incidents_v2');
+                if (data) {
+                    const incidents = JSON.parse(data);
+                    console.log('✅ Datos cargados desde v2:', incidents.length, 'incidentes');
+                    return incidents;
+                }
+                
+                // Si no existe, intentar cargar versión anterior (v1)
+                data = localStorage.getItem('icasa_incidents');
+                if (data) {
+                    const incidents = JSON.parse(data);
+                    console.log('✅ Datos cargados desde v1:', incidents.length, 'incidentes');
+                    // Guardar en v2 para futuras cargas
+                    await saveIncidents(incidents);
+                    return incidents;
+                }
+                
+                console.log('ℹ️ No hay datos guardados aún');
+                return [];
+            } catch (error) {
+                console.error('❌ Error cargando incidentes:', error);
+                return [];
+            }
+        }
+
+        // Guardar datos al almacenamiento persistente (usando localStorage)
+        async function saveIncidents(incidents) {
+            try {
+                const dataSize = JSON.stringify(incidents).length;
+                const storageUsage = getStorageUsage();
+                
+                // localStorage tiene un límite de ~5-10MB por sitio
+                if (storageUsage > 4 * 1024 * 1024) { // 4MB de advertencia
+                    console.warn('⚠️ Almacenamiento casi lleno:', Math.round(storageUsage / 1024 / 1024) + 'MB');
+                    alert('⚠️ ADVERTENCIA: El almacenamiento del navegador está casi lleno.\n\nRecomendaciones:\n1. Exporta los incidentes a Excel\n2. Elimina incidentes antiguos\n3. Limpia el navegador');
+                }
+                
+                localStorage.setItem('icasa_incidents_v2', JSON.stringify(incidents));
+                console.log('✅ Incidentes guardados:', incidents.length, 'registros -', Math.round(dataSize / 1024) + 'KB');
+            } catch (error) {
+                console.error('❌ Error guardando incidentes:', error);
+                if (error.name === 'QuotaExceededError') {
+                    alert('❌ ERROR: No hay espacio en el almacenamiento del navegador.\n\nDebes:\n1. Exportar a Excel los incidentes\n2. Limpiar el navegador\n3. O eliminar incidentes antiguos');
+                } else {
+                    alert('❌ Error: No se pueden guardar los datos. Verifica el almacenamiento del navegador.');
+                }
+                throw error;
+            }
+        }
+
+        // Manejo de imágenes - Drag and Drop
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('imageUploadArea').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('imageUploadArea').classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('imageUploadArea').classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        }
+
+        function handleImageInput(e) {
+            const files = e.target.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            for (let file of files) {
+                if (file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        currentIncidentImages.push({
+                            name: file.name,
+                            data: e.target.result
+                        });
+                        renderImageGallery();
+                    };
+                    reader.readAsDataURL(file);
+                } else if (file.size > 5 * 1024 * 1024) {
+                    alert(`La imagen ${file.name} es demasiado grande (máx 5MB)`);
+                }
+            }
+        }
+
+        function renderImageGallery() {
+            const gallery = document.getElementById('imageGallery');
+            gallery.innerHTML = '';
+            currentIncidentImages.forEach((img, idx) => {
+                const div = document.createElement('div');
+                div.className = 'image-item';
+                div.innerHTML = `
+                    <img src="${img.data}" alt="${img.name}">
+                    <button type="button" class="remove-btn" onclick="removeImage(${idx})">✕</button>
+                `;
+                gallery.appendChild(div);
+            });
+        }
+
+        function removeImage(idx) {
+            currentIncidentImages.splice(idx, 1);
+            renderImageGallery();
+        }
+
+        // Agregar incidente manual
+        async function addIncident(event) {
+            event.preventDefault();
+
+            const incident = {
+                id: Date.now().toString(),
+                source: 'manual',
+                date: document.getElementById('incidentDate').value,
+                operator: document.getElementById('operator').value,
+                priority: document.getElementById('priority').value,
+                operationType: document.getElementById('operationType').value,
+                location: document.getElementById('location').value,
+                incidentType: document.getElementById('incidentType').value,
+                description: document.getElementById('description').value,
+                contactPerson: document.getElementById('contactPerson').value,
+                referenceNumber: document.getElementById('referenceNumber').value,
+                comments: document.getElementById('comments').value,
+                images: currentIncidentImages,
+                createdAt: new Date().toISOString()
+            };
+
+            const incidents = await loadIncidents();
+            incidents.push(incident);
+            await saveIncidents(incidents);
+
+            const message = document.getElementById('manualMessage');
+            message.innerHTML = '<div class="alert alert-success">✅ Incidente guardado exitosamente con ' + currentIncidentImages.length + ' imagen(es)</div>';
+            message.style.display = 'block';
+
+            resetManualForm();
+
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+
+        // Limpiar formulario manual
+        function resetManualForm() {
+            document.querySelector('#manual form').reset();
+            document.getElementById('incidentDate').value = new Date().toISOString().slice(0, 16);
+            document.getElementById('operator').value = 'ICASA';
+            document.getElementById('priority').value = 'media';
+            currentIncidentImages = [];
+            document.getElementById('imageGallery').innerHTML = '';
+            document.getElementById('imageInput').value = '';
+        }
+
+        // Actualizar Dashboard
+        async function updateDashboard() {
+            try {
+                const incidents = await loadIncidents();
+                console.log('Incidentes cargados:', incidents.length);
+
+                const stats = {
+                    total: incidents.length,
+                    high: incidents.filter(i => i.priority === 'alta').length,
+                    medium: incidents.filter(i => i.priority === 'media').length,
+                    low: incidents.filter(i => i.priority === 'baja').length
+                };
+
+                document.getElementById('totalIncidents').textContent = stats.total;
+                document.getElementById('highPriority').textContent = stats.high;
+                document.getElementById('mediumPriority').textContent = stats.medium;
+                document.getElementById('lowPriority').textContent = stats.low;
+
+                const recent = incidents.slice(-5).reverse();
+                const dashboardContent = document.getElementById('dashboardContent');
+
+                if (recent.length === 0) {
+                    dashboardContent.innerHTML = '<div class="empty-state">📭 No hay incidentes registrados</div>';
+                } else {
+                    dashboardContent.innerHTML = `
+                        <h3>Incidentes Recientes</h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo</th>
+                                        <th>Operador</th>
+                                        <th>Prioridad</th>
+                                        <th>Descripción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${recent.map(i => `
+                                        <tr onclick="viewDetails('${i.id}')" style="cursor: pointer;">
+                                            <td>${new Date(i.date).toLocaleString('es-MX')}</td>
+                                            <td>${i.incidentType || '—'}</td>
+                                            <td>${i.operator || '—'}</td>
+                                            <td><span class="badge badge-${i.priority === 'alta' ? 'high' : i.priority === 'media' ? 'medium' : 'low'}">${i.priority || '—'}</span></td>
+                                            <td>${(i.description || '').substring(0, 50)}...</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error actualizando dashboard:', error);
+                document.getElementById('dashboardContent').innerHTML = '<div class="alert alert-error">Error al cargar datos: ' + error.message + '</div>';
+            }
+        }
+
+        // Cargar registros
+        async function loadRecords() {
+            try {
+                const incidents = await loadIncidents();
+                console.log('Cargando registros:', incidents.length);
+                displayRecords(incidents);
+            } catch (error) {
+                console.error('Error cargando registros:', error);
+                document.getElementById('recordsContainer').innerHTML = '<div class="alert alert-error">Error al cargar registros</div>';
+            }
+        }
+
+        // Mostrar registros
+        function displayRecords(incidents) {
+            const container = document.getElementById('recordsContainer');
+
+            if (!incidents || incidents.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 No hay incidentes para mostrar</div>';
+                return;
+            }
+
+            try {
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Operador</th>
+                                    <th>Tipo</th>
+                                    <th>Ubicación</th>
+                                    <th>Prioridad</th>
+                                    <th>Imágenes</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${incidents.map(i => `
+                                    <tr>
+                                        <td>${new Date(i.date).toLocaleString('es-MX')}</td>
+                                        <td>${i.operator || '—'}</td>
+                                        <td>${i.incidentType || '—'}</td>
+                                        <td>${i.location || '—'}</td>
+                                        <td><span class="badge badge-${i.priority === 'alta' ? 'high' : i.priority === 'media' ? 'medium' : 'low'}">${i.priority || '—'}</span></td>
+                                        <td>${(i.images && i.images.length) ? i.images.length + ' 📷' : '—'}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-primary btn-small" onclick="viewDetails('${i.id}')">Ver</button>
+                                                <button class="btn-danger btn-small" onclick="deleteIncident('${i.id}')">Eliminar</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error mostrando registros:', error);
+                container.innerHTML = '<div class="alert alert-error">Error al mostrar registros</div>';
+            }
+        }
+
+        // Ver detalles del incidente
+        async function viewDetails(id) {
+            try {
+                const incidents = await loadIncidents();
+                const incident = incidents.find(i => i.id === id);
+
+                if (!incident) {
+                    alert('No se encontró el incidente');
+                    return;
+                }
+
+                const modal = document.getElementById('detailModal');
+                const content = document.getElementById('detailContent');
+
+                let imagesHTML = '';
+                if (incident.images && incident.images.length > 0) {
+                    imagesHTML = `
+                        <div>
+                            <strong>📸 Imágenes:</strong>
+                            <div class="image-gallery" style="margin-top: 10px;">
+                                ${incident.images.map((img, idx) => `
+                                    <div class="image-item">
+                                        <img src="${img.data}" alt="Imagen ${idx + 1}">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                content.innerHTML = `
+                    <div style="display: grid; gap: 15px;">
+                        <div>
+                            <strong>Fecha:</strong> ${new Date(incident.date).toLocaleString('es-MX')}
+                        </div>
+                        <div>
+                            <strong>Operador:</strong> ${incident.operator || '—'}
+                        </div>
+                        <div>
+                            <strong>Tipo de Incidente:</strong> ${incident.incidentType || '—'}
+                        </div>
+                        <div>
+                            <strong>Ubicación:</strong> ${incident.location || '—'}
+                        </div>
+                        <div>
+                            <strong>Tipo de Operación:</strong> ${incident.operationType || '—'}
+                        </div>
+                        <div>
+                            <strong>Prioridad:</strong> <span class="badge badge-${incident.priority === 'alta' ? 'high' : incident.priority === 'media' ? 'medium' : 'low'}">${incident.priority || '—'}</span>
+                        </div>
+                        ${incident.referenceNumber ? `<div><strong>Número de Referencia:</strong> ${incident.referenceNumber}</div>` : ''}
+                        <div>
+                            <strong>Descripción:</strong><br>
+                            ${incident.description || '—'}
+                        </div>
+                        ${imagesHTML}
+                        ${incident.comments ? `<div><strong>Observaciones:</strong><br>${incident.comments}</div>` : ''}
+                        ${incident.contactPerson ? `<div><strong>Contacto:</strong> ${incident.contactPerson}</div>` : ''}
+                        <div style="font-size: 12px; color: #999;">
+                            Registrado: ${new Date(incident.createdAt).toLocaleString('es-MX')}
+                        </div>
+                    </div>
+                `;
+
+                modal.classList.add('show');
+            } catch (error) {
+                console.error('Error viendo detalles:', error);
+                alert('Error al cargar detalles: ' + error.message);
+            }
+        }
+
+        // Cerrar modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        // Eliminar datos más antiguos que X días
+        async function deleteOldIncidents(daysOld = 90) {
+            if (!confirm(`¿Eliminar incidentes más antiguos de ${daysOld} días?`)) return;
+
+            try {
+                let incidents = await loadIncidents();
+                const now = new Date();
+                const cutoffDate = new Date(now.getTime() - daysOld * 24 * 60 * 60 * 1000);
+
+                const originalCount = incidents.length;
+                incidents = incidents.filter(i => new Date(i.createdAt) > cutoffDate);
+                const deletedCount = originalCount - incidents.length;
+
+                if (deletedCount > 0) {
+                    await saveIncidents(incidents);
+                    alert(`✅ Se eliminaron ${deletedCount} incidentes antiguos.\nQuedan: ${incidents.length} incidentes.`);
+                    loadRecords();
+                } else {
+                    alert('ℹ️ No hay incidentes más antiguos de ' + daysOld + ' días.');
+                }
+            } catch (error) {
+                console.error('Error eliminando incidentes antiguos:', error);
+                alert('❌ Error al eliminar incidentes antiguos');
+            }
+        }
+
+        // Limpiar todos los datos (con confirmación)
+        async function clearAllData() {
+            if (!confirm('⚠️ ADVERTENCIA: Esto eliminará TODOS los incidentes guardados.\n\n¿Estás completamente seguro?\n\n(Primero exporta a Excel si quieres guardar los datos)')) return;
+            if (!confirm('Segunda confirmación: ¿Realmente deseas eliminar TODO?')) return;
+
+            try {
+                localStorage.removeItem('icasa_incidents_v2');
+                localStorage.removeItem('icasa_incidents');
+                alert('✅ Todos los datos han sido eliminados.');
+                location.reload();
+            } catch (error) {
+                console.error('Error limpiando datos:', error);
+                alert('❌ Error al limpiar datos');
+            }
+        }
+
+        // Mostrar información de almacenamiento
+        function showStorageInfo() {
+            const usage = getStorageUsage();
+            const usageMB = (usage / 1024 / 1024).toFixed(2);
+            const incidents = localStorage.getItem('icasa_incidents_v2') ? JSON.parse(localStorage.getItem('icasa_incidents_v2')).length : 0;
+            
+            alert(`📊 INFORMACIÓN DE ALMACENAMIENTO:\n\nIncidentes guardados: ${incidents}\nEspacio usado: ${usageMB} MB\nLímite: ~5-10 MB\n\n✅ Si funciona correctamente, tus datos están guardados en el navegador.`);
+        }
+        async function deleteIncident(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este incidente?')) return;
+
+            try {
+                let incidents = await loadIncidents();
+                incidents = incidents.filter(i => i.id !== id);
+                await saveIncidents(incidents);
+
+                alert('Incidente eliminado exitosamente');
+                loadRecords();
+            } catch (error) {
+                console.error('Error eliminando incidente:', error);
+                alert('Error al eliminar: ' + error.message);
+            }
+        }
+
+        // Filtrar registros
+        async function filterRecords() {
+            try {
+                const incidents = await loadIncidents();
+                const priority = document.getElementById('filterPriority').value;
+                const search = document.getElementById('searchInput').value.toLowerCase();
+
+                const filtered = incidents.filter(i => {
+                    const matchPriority = !priority || i.priority === priority;
+                    const matchSearch = !search || 
+                        (i.description && i.description.toLowerCase().includes(search)) ||
+                        (i.operator && i.operator.toLowerCase().includes(search)) ||
+                        (i.location && i.location.toLowerCase().includes(search)) ||
+                        (i.incidentType && i.incidentType.toLowerCase().includes(search));
+                    return matchPriority && matchSearch;
+                });
+
+                displayRecords(filtered);
+            } catch (error) {
+                console.error('Error filtrando registros:', error);
+            }
+        }
+
+        // Exportar a Excel REAL
+        async function exportToExcel() {
+            try {
+                const incidents = await loadIncidents();
+
+                if (!incidents || incidents.length === 0) {
+                    alert('No hay incidentes para exportar');
+                    return;
+                }
+
+                // Preparar datos para Excel
+                const data = incidents.map(incident => ({
+                    'Fecha': new Date(incident.date).toLocaleString('es-MX'),
+                    'Operador': incident.operator || '—',
+                    'Tipo de Incidente': incident.incidentType || '—',
+                    'Tipo de Operación': incident.operationType || '—',
+                    'Ubicación': incident.location || '—',
+                    'Prioridad': incident.priority || '—',
+                    'Descripción': incident.description || '—',
+                    'Contacto': incident.contactPerson || '—',
+                    'Referencia': incident.referenceNumber || '—',
+                    'Observaciones': incident.comments || '—',
+                    'Imágenes': (incident.images && incident.images.length) ? incident.images.length + ' archivos' : '—',
+                    'Registrado': new Date(incident.createdAt).toLocaleString('es-MX')
+                }));
+
+                // Crear workbook
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(data);
+
+                // Ajustar ancho de columnas
+                const colWidths = [
+                    { wch: 18 },
+                    { wch: 12 },
+                    { wch: 20 },
+                    { wch: 18 },
+                    { wch: 18 },
+                    { wch: 10 },
+                    { wch: 35 },
+                    { wch: 18 },
+                    { wch: 15 },
+                    { wch: 25 },
+                    { wch: 12 },
+                    { wch: 18 }
+                ];
+                ws['!cols'] = colWidths;
+
+                // Añadir estilos y formato
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                for (let R = range.s.r; R <= range.e.r; ++R) {
+                    for (let C = range.s.c; C <= range.e.c; ++C) {
+                        const cellAddress = XLSX.utils.encode_col(C) + XLSX.utils.encode_row(R);
+                        if (R === 0) {
+                            // Header
+                            ws[cellAddress].s = {
+                                font: { bold: true, color: { rgb: "FFFFFF" } },
+                                fill: { fgColor: { rgb: "667EEA" } },
+                                alignment: { horizontal: "center", vertical: "center", wrapText: true }
+                            };
+                        }
+                    }
+                }
+
+                XLSX.utils.book_append_sheet(wb, ws, "Incidentes ICASA");
+
+                // Descargar
+                const nombreArchivo = `Incidentes_ICASA_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                XLSX.writeFile(wb, nombreArchivo);
+                console.log('Archivo exportado: ' + nombreArchivo);
+            } catch (error) {
+                console.error('Error exportando:', error);
+                alert('Error al exportar: ' + error.message);
+            }
+        }
+
+        // Inicializar
+        window.addEventListener('load', async () => {
+            const now = new Date();
+            document.getElementById('incidentDate').value = now.toISOString().slice(0, 16);
+            
+            // Cargar dashboard con datos
+            await updateDashboard();
+
+            // Event listener para búsqueda
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keyup', filterRecords);
+            }
+            
+            // Verificar almacenamiento y mostrar estado
+            const incidents = await loadIncidents();
+            console.log('✅ Aplicación inicializada correctamente');
+            console.log(`📊 ${incidents.length} incidentes cargados desde localStorage`);
+            console.log('💾 Los datos se guardan automáticamente en el navegador');
+            
+            // Mostrar mensaje de bienvenida la primera vez
+            if (incidents.length === 0 && !sessionStorage.getItem('welcomed')) {
+                sessionStorage.setItem('welcomed', 'true');
+                console.log('👋 Bienvenido a ICASA Incidents App. Usa la pestaña "Registrar Incidente" para comenzar.');
+            }
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.addEventListener('click', (event) => {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
